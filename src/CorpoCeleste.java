@@ -12,6 +12,8 @@ public class CorpoCeleste  {
     double massa;
     int raio;
 
+    Color cor;
+
     public CorpoCeleste(double massa) {
         this.massa = massa;
     }
@@ -30,25 +32,50 @@ public class CorpoCeleste  {
         aceleration.y = 0;
 
         rastro.add(new Vetor2D(position.x, position.y));
-        if (rastro.size() > 10000) {
+        if (rastro.size() > 1000) {
             rastro.remove(0);
 
         }
     }
 
-    public void draw(Graphics g, double centroX, double centroY) {
+    public void draw(Graphics2D g, double centroX, double centroY) {
+
         double telaX = centroX + position.x;
-// O y da tela é INVERTIDO em relação ao y do mundo (por isso o sinal de MENOS)
         double telaY = centroY - position.y;
-        for (Vetor2D v : rastro) {
+
+        // ----------- RASTRO -----------
+        for (int i = 0; i < rastro.size(); i++) {
+
+            Vetor2D v = rastro.get(i);
+
             double rastroX = centroX + v.x;
             double rastroY = centroY - v.y;
+
+            float alpha = (float) i / rastro.size();
+
+            g.setColor(new Color(
+                    cor.getRed(),
+                    cor.getGreen(),
+                    cor.getBlue(),
+                    (int)(alpha * 120)
+            ));
 
             g.fillOval((int) rastroX, (int) rastroY, 2, 2);
         }
 
-        g.fillOval((int) telaX - raio, (int)telaY - raio, raio * 2, raio * 2);
+        // ----------- GLOW -----------
 
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.2f));
+        g.setColor(cor);
+        g.fillOval((int) telaX - raio*2, (int) telaY - raio*2, raio*4, raio*4);
 
-    }
-}
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
+        g.fillOval((int) telaX - (int)(raio*1.5), (int) telaY - (int)(raio*1.5),
+                (int)(raio*3), (int)(raio*3));
+
+        // ----------- NÚCLEO -----------
+
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1f));
+        g.setColor(cor);
+        g.fillOval((int) telaX - raio, (int) telaY - raio, raio*2, raio*2);
+    }}

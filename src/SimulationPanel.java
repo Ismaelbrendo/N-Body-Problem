@@ -12,16 +12,19 @@ public class SimulationPanel extends JPanel {
         sol.position = new Vetor2D(0, 5);
         sol.velocidade = new Vetor2D(0, 0);
         sol.raio = 30;
+        sol.cor = new Color(255, 200, 50);
         corpos.add(sol);
         CorpoCeleste terra = new CorpoCeleste(200.0);
         terra.position = new Vetor2D(0, 200);
         terra.velocidade = new Vetor2D(7, 0);
         terra.raio = 15;
+        terra.cor = new Color(100, 149, 237);
         corpos.add(terra);
         CorpoCeleste marte = new CorpoCeleste(100);
         marte.position = new Vetor2D(0, 550);
         marte.velocidade = new Vetor2D(3, 0);
         marte.raio = 10;
+        marte.cor = new Color(200, 80, 60);
         corpos.add(marte);
 
         Timer timer = new Timer(16, e -> {
@@ -89,19 +92,42 @@ public class SimulationPanel extends JPanel {
 
     @Override
     protected void paintComponent(Graphics g) {
-        super.paintComponent(g); // Limpa a tela
-        double centroX = getWidth() / 2.0;
-        double centroY = getHeight() / 2.0;
+        super.paintComponent(g);
 
-        // Manda a bola se pintar usando o pincel 'g'
-        for (CorpoCeleste corpo : corpos) {
-            corpo.draw(g, centroX, centroY);
+        Graphics2D g2 = (Graphics2D) g;
+
+        // Anti-aliasing (já aproveitamos para ativar aqui)
+        g2.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
+        );
+
+        // Pinta o fundo do espaço
+        g2.setColor(new Color(5, 5, 15)); // azul quase preto
+        g2.fillRect(0, 0, getWidth(), getHeight());
+
+
+        double totalMass = 0;
+        double centerMassX = 0;
+        double centerMassY = 0;
+
+        for (CorpoCeleste c : corpos) {
+            totalMass += c.massa;
+            centerMassX += c.position.x * c.massa;
+            centerMassY += c.position.y * c.massa;
         }
 
+        centerMassX /= totalMass;
+        centerMassY /= totalMass;
+
+        double centroX = getWidth() / 2.0 - centerMassX;
+        double centroY = getHeight() / 2.0 + centerMassY;
+
+        for (CorpoCeleste corpo : corpos) {
+            corpo.draw(g2, centroX, centroY);
+        }
 
         Toolkit.getDefaultToolkit().sync();
-
-
     }
 
 }
